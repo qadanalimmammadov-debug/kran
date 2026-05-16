@@ -1,0 +1,33 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-industrial-yellow: #facc15;
+  --color-industrial-black: #171717;
+  --color-industrial-gray: #404040;
+}
+
+@layer base {
+  body {
+    @apply bg-neutral-950 text-neutral-100 antialiased overflow-hidden;
+    font-family: var(--font-sans);
+  }
+}
+
+.industrial-grid {
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.05) 1px, transparent 0);
+  background-size: 40px 40px;
+}
+
+.crane-cable {
+  background: repeating-linear-gradient(
+    0deg,
+    #404040,
+    #404040 4px,
+    #171717 4px,
+    #171717 8px
+  );
+}

@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Primitive helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    // Validation Blueprint for User
+    function isValidUser(data) {
+      return data.userId is string && data.userId.size() <= 128 &&
+             data.username is string && data.username.size() >= 1 && data.username.size() <= 64 &&
+             data.photoURL is string && data.photoURL.size() <= 512 &&
+             data.totalCargoMoved is int && data.totalCargoMoved >= 0 &&
+             data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn(); // Public leaderboard access
+
+      allow create: if isOwner(userId) && 
+                      isValidId(userId) &&
+                      isValidUser(incoming()) &&
+                      incoming().userId == request.auth.uid &&
+                      incoming().totalCargoMoved == 0 &&
+                      incoming().updatedAt == request.time;
+      
+      allow update: if isOwner(userId) &&
+                      isValidUser(incoming()) &&
+                      incoming().userId == existing().userId && // Immutable field
+                      (
+                        // Action: Score Update
+                        (incoming().diff(existing()).affectedKeys().hasOnly(['totalCargoMoved', 'updatedAt']) &&
+                         incoming().totalCargoMoved >= existing().totalCargoMoved) ||
+                        // Action: Profile Change
+                        (incoming().diff(existing()).affectedKeys().hasOnly(['username', 'photoURL', 'updatedAt']))
+                      ) &&
+                      incoming().updatedAt == request.time;
+      
+      allow delete: if false; // Users cannot delete their records for now
+    }
+  }
+}

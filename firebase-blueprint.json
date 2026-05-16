@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Standard user profile for the Kran application.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The unique Firebase Auth UID." },
+        "username": { "type": "string", "description": "The display name of the user." },
+        "photoURL": { "type": "string", "description": "Profile picture URL." },
+        "totalCargoMoved": { "type": "integer", "description": "Lifetime total of cargo units moved." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last time the profile was updated." }
+      },
+      "required": ["userId", "username", "totalCargoMoved", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profiles and scores for the leaderboard."
+    }
+  }
+}

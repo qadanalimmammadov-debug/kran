@@ -1,0 +1,8 @@
+{
+  "name": "Kran",
+  "description": "An interactive industrial crane simulator with physics-based mechanics, cargo management, and polished industrial aesthetics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
